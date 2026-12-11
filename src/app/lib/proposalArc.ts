@@ -12,8 +12,9 @@ export function isProposalArc(slug: string | null | undefined): boolean {
   return !!slug && PROPOSAL_ARC_SLUGS.has(slug)
 }
 
-// Arcs jouables sans serveur : pas d'onglet Serveur (mais Logs conservé).
-const NO_SERVER_ARC_SLUGS = new Set(['arcend-prologue'])
+// Arcs sans onglet Serveur (Logs conservé) : Prologue (pas de serveur) et
+// Horror (serveur hébergé à part).
+const NO_SERVER_ARC_SLUGS = new Set(['arcend-prologue', 'arcend-horror'])
 
 export function hasServerTab(slug: string | null | undefined): boolean {
   return !isProposalArc(slug) && !(!!slug && NO_SERVER_ARC_SLUGS.has(slug))
@@ -21,4 +22,17 @@ export function hasServerTab(slug: string | null | undefined): boolean {
 
 // Arcs épinglés tout en haut de la sidebar, dans cet ordre, quel que soit leur
 // calendrier.
-export const PINNED_ARC_SLUGS = ['arcend-horror', 'arcend-prologue']
+export const PINNED_ARC_SLUGS = ['arcend-undefined', 'arcend-horror', 'arcend-prologue']
+
+// Numéro affiché au-dessus des vignettes quand l'arc est sélectionné
+// (« Arc 01 »…). Absent = on garde le titre générique « Arcs ».
+const ARC_NUMBERS: Record<string, string> = {
+  'arcend-prologue': '01',
+  'arcend-horror': '02',
+  'arcend-undefined': '??',
+}
+
+export function arcNumberLabel(slug: string | null | undefined): string | null {
+  const number = slug ? ARC_NUMBERS[slug] : undefined
+  return number ? `Arc ${number}` : null
+}

@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { clsx } from 'clsx'
 import { useArcStore } from '../../store/arc'
 import { cachedImage } from '../../lib/cachedImage'
-import { PINNED_ARC_SLUGS } from '../../lib/proposalArc'
+import { ARC_BADGE_STYLES } from '../../lib/arcColors'
+import { arcNumberLabel, PINNED_ARC_SLUGS } from '../../lib/proposalArc'
 
 // Hauteur commune des vignettes d'arc, largeur max (= largeur du contenu de la
 // sidebar : w-20 − px-2*2) et écart vertical entre vignettes (space-y-3), pour
@@ -20,6 +21,8 @@ export default function Sidebar() {
   const selectedArc = useArcStore((s) => s.selectedArc)
   const selectedIndex = arcs.findIndex((a) => a.slug === selectedArc?.slug)
   const [version, setVersion] = useState('2.0.0')
+  const heading = arcNumberLabel(selectedArc?.slug) ?? 'Arcs'
+  const headingLabels = ['Arcs', ...new Set(arcs.flatMap((a) => arcNumberLabel(a.slug) ?? []))]
 
   useEffect(() => {
     async function fetchArcs() {
@@ -61,7 +64,7 @@ export default function Sidebar() {
       })
 
       // Sélection par défaut : l'arc en cours (premier selon le calendrier),
-      // avant d'épingler Horror puis le Prologue tout en haut.
+      // avant d'épingler Undefined, Horror puis le Prologue tout en haut.
       const defaultArc = items[0]
       const pinned = PINNED_ARC_SLUGS.flatMap((slug) => {
         const index = items.findIndex((a) => a.slug === slug)
@@ -88,7 +91,37 @@ export default function Sidebar() {
         </h3>
       </div>
       <div className="flex-1 space-y-2">
-        <h5 className="uppercase font-black text-sm">Arcs</h5>
+        {/* Tous les titres possibles sont empilés dans la même cellule de grille
+            et on fond-enchaîne vers celui de l'arc sélectionné. Idem pour le fond :
+            un calque par couleur d'arc (un dégradé ne s'anime pas en CSS). */}
+        <h5 className="relative isolate mx-auto grid w-fit justify-items-center overflow-hidden rounded-full px-2 py-px text-center uppercase font-black text-[11px] leading-tight text-[#FFF0E6] whitespace-nowrap">
+          <span aria-hidden className="absolute inset-0 -z-10 bg-black" />
+          {Object.entries(ARC_BADGE_STYLES).map(([slug, style]) => (
+            <span
+              key={slug}
+              aria-hidden
+              className={clsx(
+                'absolute inset-0 -z-10 transition-opacity duration-300 ease-in-out will-change-[opacity]',
+                slug === selectedArc?.slug ? 'opacity-100' : 'opacity-0'
+              )}
+              style={{ background: style.background }}
+            />
+          ))}
+          {headingLabels.map((label) => (
+            <span
+              key={label}
+              aria-hidden={label !== heading}
+              // will-change permanent : le texte reste sur son propre calque, sans
+              // ré-accrochage au pixel (petit saut) à la fin du fondu.
+              className={clsx(
+                'col-start-1 row-start-1 transition-opacity duration-300 ease-in-out will-change-[opacity]',
+                label === heading ? 'opacity-100' : 'opacity-0'
+              )}
+            >
+              {label}
+            </span>
+          ))}
+        </h5>
         <div className="relative space-y-3 flex-1">
           {arcs.map((arc) => (
             <div

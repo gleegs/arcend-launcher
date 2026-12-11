@@ -1,9 +1,10 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useState } from 'react'
 import { Globe, Play } from 'lucide-react'
 import DiscordIcon from '../DiscordIcon/DiscordIcon'
 import HoverLabel, { LABEL_CLASS } from '../HoverLabel/HoverLabel'
 import { useArcStore } from '../../store/arc'
 import { useLogStore } from '../../store/log'
+import { ARC_BADGE_STYLES, type ArcBadgeStyle } from '../../lib/arcColors'
 import type { LatestYoutubeVideo } from '../../../electron/types/youtube'
 
 const DISCORD_URL = 'https://discord.gg/Pt4EQjN2gm'
@@ -16,23 +17,8 @@ const YOUTUBE_REFRESH_MS = 30 * 60 * 1000
 // au prochain short publié.
 const SEEN_VIDEO_KEY = 'arcend.socials.seenVideo'
 
-// Pastille « Nouveau » aux couleurs de l'arc sélectionné (dégradés du site) ;
-// --pulse-color = couleur de l'onde du pulse (cf. .new-badge-pulse dans index.css).
-type BadgeStyle = CSSProperties & { '--pulse-color': string }
-const NEW_BADGE_STYLES: Record<string, BadgeStyle> = {
-  'arcend-horror': {
-    background: 'linear-gradient(90deg, #990003 0%, #B20003 49%, #2E0001 94%)',
-    color: '#FFF0E6',
-    '--pulse-color': 'rgba(229, 20, 28, 0.6)',
-  },
-  'arcend-prologue': {
-    background:
-      'linear-gradient(90deg, #E6852C 0%, #E76314 15%, #EB4609 46%, #F2033E 56%, #E70194 68%, #BA2DFF 82%, #3661FF 100%)',
-    color: '#FFF0E6',
-    '--pulse-color': 'rgba(186, 45, 255, 0.6)',
-  },
-}
-const DEFAULT_BADGE_STYLE: BadgeStyle = {
+// Pastille « Nouveau » aux couleurs de l'arc sélectionné (cf. lib/arcColors).
+const DEFAULT_BADGE_STYLE: ArcBadgeStyle = {
   background: '#FFF0E6',
   color: '#151013',
   '--pulse-color': 'rgba(255, 240, 230, 0.6)',
@@ -128,7 +114,7 @@ export default function SocialButtons() {
   }
 
   const isNew = Boolean(latestVideo && seenVideoId !== latestVideo.id)
-  const badgeStyle = (arcSlug && NEW_BADGE_STYLES[arcSlug]) || DEFAULT_BADGE_STYLE
+  const badgeStyle = (arcSlug && ARC_BADGE_STYLES[arcSlug]) || DEFAULT_BADGE_STYLE
 
   return (
     <div className="gap-3 absolute top-1/2 -translate-y-1/2 right-0 p-8 flex flex-col">

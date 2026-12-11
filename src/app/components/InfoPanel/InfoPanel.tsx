@@ -70,7 +70,7 @@ export default function InfoPanel() {
   const progress = computeArcProgress(selectedArc?.startDate ?? null, selectedArc?.endDate ?? null)
 
   // Les arcs « à proposer » n'ont que l'onglet Dernier article (pas Serveur ni Logs).
-  // Le Prologue n'a pas d'onglet Serveur.
+  // Le Prologue et Horror n'ont pas d'onglet Serveur.
   const isProposal = isProposalArc(selectedArc?.slug)
   const showServer = hasServerTab(selectedArc?.slug)
   const tabs = isProposal
