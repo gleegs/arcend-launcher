@@ -203,6 +203,10 @@ export async function login(): Promise<AuthState> {
 
   log('début du login Microsoft')
 
+  // La partition vit aussi longtemps que l'app : sans purge, un joueur qui s'est
+  // trompé de compte retomberait sur ce même compte à la tentative suivante.
+  await clearLoginSession()
+
   try {
     const xbox = await auth.launch('electron', {
       width: 500,

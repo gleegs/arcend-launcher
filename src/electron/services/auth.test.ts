@@ -88,6 +88,20 @@ describe('auth service', () => {
       })
     })
 
+    it('purges the login session first so another account can be picked', async () => {
+      mockGetMainWindow.mockReturnValue(null)
+      mockClearStorageData.mockReset()
+      mockAuthLaunch.mockRejectedValue('error.auth.xsts.userNotFound')
+
+      const { login } = await import('./auth')
+      await expect(login()).rejects.toThrow('error.auth.xsts.userNotFound')
+
+      expect(mockClearStorageData).toHaveBeenCalledOnce()
+      expect(mockClearStorageData.mock.invocationCallOrder[0]).toBeLessThan(
+        mockAuthLaunch.mock.invocationCallOrder[0]
+      )
+    })
+
     it('normalises the string errors thrown by msmc', async () => {
       mockGetMainWindow.mockReturnValue(null)
       mockAuthLaunch.mockRejectedValue('error.gui.closed')

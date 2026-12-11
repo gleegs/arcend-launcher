@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { useAuthStore } from './auth'
+import { isNoMinecraftError, useAuthStore } from './auth'
 import type { AuthState } from './auth'
 
 const fakeProfile = { id: 'uuid-123', name: 'Player1' }
@@ -27,6 +27,26 @@ beforeEach(() => {
 
 afterEach(() => {
   globalThis.window = originalWindow
+})
+
+describe('isNoMinecraftError', () => {
+  it.each([
+    'error.auth.xsts.userNotFound',
+    'error.auth.minecraft.profile (HTTP 404 Not Found)',
+    'No Minecraft profile found',
+  ])('recognises %s as an account without Minecraft', (error) => {
+    expect(isNoMinecraftError(error)).toBe(true)
+  })
+
+  it.each([
+    'error.gui.closed (fenêtre fermée avant réception du code)',
+    'error.auth.xsts.child',
+    'error.auth.minecraft.login (HTTP 403 Forbidden — NOT_FOUND)',
+    'error.auth.minecraft.entitlements (HTTP 500 Internal Server Error)',
+    'Erreur inconnue',
+  ])('does not blame the account for %s', (error) => {
+    expect(isNoMinecraftError(error)).toBe(false)
+  })
 })
 
 describe('useAuthStore', () => {

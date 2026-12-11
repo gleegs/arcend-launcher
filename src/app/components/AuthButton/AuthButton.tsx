@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { clsx } from 'clsx'
-import { LogIn, LogOut } from 'lucide-react'
+import { LogIn, LogOut, X } from 'lucide-react'
 import Button from '../Button/Button'
 import HoverLabel from '../HoverLabel/HoverLabel'
-import { useAuthStore } from '../../store/auth'
+import { isNoMinecraftError, useAuthStore } from '../../store/auth'
 
 export default function AuthButton() {
   const state = useAuthStore((s) => s.state)
@@ -11,6 +11,7 @@ export default function AuthButton() {
   const error = useAuthStore((s) => s.error)
   const login = useAuthStore((s) => s.login)
   const logout = useAuthStore((s) => s.logout)
+  const dismissError = useAuthStore((s) => s.dismissError)
   const init = useAuthStore((s) => s.init)
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [hovering, setHovering] = useState(false)
@@ -72,22 +73,56 @@ export default function AuthButton() {
     )
   }
 
+  const noMinecraft = error !== null && isNoMinecraftError(error)
+
   return (
-    <Button
-      className="flex justify-center items-center gap-2 min-w-48 relative"
-      disabled={isLoading}
-      onClick={login}
-    >
-      <span className="uppercase font-black text-xs">Se connecter</span>
-      <LogIn className="text-white" />
-      {error && (
-        <span
-          className="absolute top-full left-0 right-0 mt-1 text-[10px] text-red-400 text-center"
-          title={error}
+    <div className="relative flex">
+      <Button
+        className="flex justify-center items-center gap-2 min-w-48 relative"
+        disabled={isLoading}
+        onClick={login}
+      >
+        <span className="uppercase font-black text-xs">Se connecter</span>
+        <LogIn className="text-white" />
+        {error && !noMinecraft && (
+          <span
+            className="absolute top-full left-0 right-0 mt-1 text-[10px] text-red-400 text-center"
+            title={error}
+          >
+            Connexion échouée — voir les logs
+          </span>
+        )}
+      </Button>
+      {noMinecraft && (
+        <div
+          role="alert"
+          className="absolute top-full right-0 mt-3 z-50 w-80 flex flex-col gap-3 rounded-2xl bg-black border border-border p-4 shadow-glass-lg"
+          style={{ WebkitAppRegion: 'no-drag' }}
         >
-          Connexion échouée — voir les logs
-        </span>
+          <div className="flex items-start justify-between gap-3">
+            <span className="text-sm font-black uppercase">
+              Minecraft introuvable sur ce compte
+            </span>
+            <button
+              onClick={dismissError}
+              className="text-white/40 hover:text-white transition-colors duration-250 shrink-0 cursor-pointer"
+              aria-label="Fermer"
+            >
+              <X width={16} height={16} />
+            </button>
+          </div>
+          <p className="text-xs text-white/70">
+            Ce compte Microsoft ne possède pas Minecraft Java. Si vous avez plusieurs adresses mail,
+            connectez-vous avec celle sur laquelle vous avez acheté le jeu.
+          </p>
+          <Button
+            onClick={login}
+            className="text-black bg-white text-xs uppercase font-black px-4 py-2"
+          >
+            Essayer un autre compte
+          </Button>
+        </div>
       )}
-    </Button>
+    </div>
   )
 }
