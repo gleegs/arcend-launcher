@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.6.0](https://github.com/gleegs/arcend-launcher-v2/compare/v2.5.0...v2.6.0) (2026-12-11)
+
+### Features
+
+- **auth:** message clair quand le compte Microsoft n'a pas Minecraft ([27dc26c](https://github.com/gleegs/arcend-launcher-v2/commit/27dc26c57edc4a2129fd7a3d7da0675be2b879d0))
+- **launcher:** titre « Arc 0X » aux couleurs de l'arc, Undefined en tête, Horror sans serveur ([188331d](https://github.com/gleegs/arcend-launcher-v2/commit/188331d0288ca01e19a0339d0abbe0ebc55c69d9))
+
 ## [2.5.0](https://github.com/gleegs/arcend-launcher-v2/compare/v2.4.0...v2.5.0) (2026-10-30)
 
 ### Features
