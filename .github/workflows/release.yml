@@ -8,7 +8,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # Linux épinglé en 24.04 : sur ubuntu-26.04 (ubuntu-latest depuis nov. 2026),
+        # rpmbuild 4.20+ casse le maker rpm d'Electron Forge (« cp: cannot stat 'usr/*' »).
+        os: [windows-latest, macos-latest, ubuntu-24.04]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,7 +18,7 @@ jobs:
           node-version: 22
           cache: npm
       - name: Install squashfs-tools (Linux, required for AppImage)
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: sudo apt-get update && sudo apt-get install -y squashfs-tools
       - run: npm ci
       - run: npm run make
